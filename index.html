@@ -716,6 +716,13 @@ footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid rgba(43,102,71,
 @keyframes glB{0%{opacity:.8;translate:8px 0;clip-path:inset(50% 0 30% 0)}16%{opacity:.85;translate:-9px 0;clip-path:inset(8% 0 76% 0)}30%{opacity:.7;translate:7px 0;clip-path:inset(72% 0 8% 0)}46%{opacity:.85;translate:-8px 0;clip-path:inset(24% 0 58% 0)}62%{opacity:.7;translate:5px 0;clip-path:inset(60% 0 18% 0)}78%{opacity:.75;translate:-6px 0;clip-path:inset(86% 0 2% 0)}100%{opacity:0;translate:0 0;clip-path:inset(0)}}
 @keyframes glBar{0%{opacity:.9;translate:0 -6px}18%{opacity:0}32%{opacity:.8;translate:0 8px}50%{opacity:0}66%{opacity:.6;translate:0 -3px}82%{opacity:0}100%{opacity:0;translate:0 0}}
 @keyframes glMask{0%{translate:-5px 0;filter:drop-shadow(-4px 0 0 #ff3da6) drop-shadow(4px 0 0 #7fe3ff)}14%{translate:6px 0;clip-path:inset(0 0 58% 0);filter:drop-shadow(5px 0 0 #ff3da6) drop-shadow(-5px 0 0 #7fe3ff)}28%{translate:-7px 0;clip-path:inset(42% 0 0 0);filter:drop-shadow(-5px 0 0 #7fe3ff) drop-shadow(5px 0 0 #ff3da6)}42%{translate:3px 0;clip-path:inset(0);filter:hue-rotate(90deg) drop-shadow(-3px 0 0 #ff3da6)}58%{translate:-4px 0;clip-path:inset(20% 0 40% 0);filter:drop-shadow(4px 0 0 #7fe3ff) drop-shadow(-4px 0 0 #ff3da6)}74%{translate:5px 0;clip-path:inset(0);filter:drop-shadow(-3px 0 0 #7fe3ff) drop-shadow(3px 0 0 #ff3da6)}88%{translate:-2px 0;clip-path:inset(0 0 12% 0)}100%{translate:0 0;clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){
+.pt.glt .gl-c.a{animation:glA .6s steps(1) 1!important}
+.pt.glt .gl-c.b{animation:glB .6s steps(1) 1!important}
+.pt.glt .pt-glitch{animation:glBar .6s steps(1) 1!important}
+.pt.glt img.base-portrait{animation:glBase .6s steps(1) 1!important}
+.pt.glt.on .anon-mask{animation:glMask .6s steps(1) 1!important}
+}
 .img-missing{min-height:160px;padding:1rem;object-fit:contain;font:.8rem/1.4 var(--m);color:inherit;opacity:.75;border:1px dashed currentColor;background:repeating-linear-gradient(45deg,#0000000d 0 8px,#0000 8px 16px)}
 </style>
 </head>
@@ -1498,7 +1505,9 @@ const pt=$('#pt');
 let maskPinned=false,glT;
 const bpImg=pt.querySelector('.base-portrait');
 ['a','b'].forEach(k=>{const c=new Image();c.className='gl-c '+k;c.alt='';c.setAttribute('aria-hidden','true');c.dataset.fb=1;c.src=bpImg.getAttribute('src');bpImg.after(c)});
-function glFx(){pt.classList.remove('glt');void pt.offsetWidth;pt.classList.add('glt');clearTimeout(glT);glT=setTimeout(()=>pt.classList.remove('glt'),650)}
+let glLast=0;
+function glFx(){const n=performance.now();if(n-glLast<90)return;glLast=n;pt.classList.remove('glt');void pt.offsetWidth;pt.classList.add('glt');clearTimeout(glT);glT=setTimeout(()=>pt.classList.remove('glt'),700)}
+['pointerdown','touchstart','mousedown','click'].forEach(e=>pt.addEventListener(e,glFx,{passive:true}));
 pt.addEventListener('pointerenter',()=>{
   pt.classList.add('on');glFx();
   tone('sawtooth',260,55,.32,.045);burst(2800,.16,.045,'highpass');
